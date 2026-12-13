@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>눈이 떼굴 8.0 — 드래그 장식 크리스마스 3D 공방</title>
+<style>
+:root{--ink:#24445c;--muted:#6e8ba0;--blue:#5b9fc5;--line:#cfe5f1;--panel:#ffffffed;--pink:#eea8bc}
+*{box-sizing:border-box}body{margin:0;font-family:ui-rounded,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:linear-gradient(145deg,#e4f5ff,#f9fcff);overflow:hidden}
+#app{height:100svh;display:flex;flex-direction:column}header{height:70px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:10px 22px;gap:12px;z-index:3}.brand{font-size:clamp(20px,3vw,28px);font-weight:950;letter-spacing:-1.5px}.brand span{color:#4c9dcc}.sub{font-size:11px;color:var(--muted);margin-top:1px}.pill{background:#ffffffcc;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:11px;font-weight:800;white-space:nowrap}
+#stage{position:relative;flex:1;min-height:0;margin:0 14px 14px;border:1px solid #c5e3f2;border-radius:25px;overflow:hidden;background:linear-gradient(#b9e1f5 0%,#e6f6ff 55%,#f8fcff 100%);box-shadow:0 18px 50px #6b9eb522}#game{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#game:active{cursor:grabbing}
+.hud{position:absolute;left:15px;top:15px;display:flex;flex-direction:column;gap:7px;pointer-events:none}.stat{background:#ffffffdf;border:1px solid #d0e8f5;border-radius:13px;padding:8px 11px;min-width:145px;box-shadow:0 4px 14px #5488a51a}.stat small{display:block;font-size:10px;color:#7291a5;font-weight:800}.stat strong{font-size:15px}.progress{height:6px;background:#e4f1f8;border-radius:8px;margin-top:6px;overflow:hidden}.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#83c7e8,#4d9bc5);border-radius:8px;transition:width .18s}
+.hint{position:absolute;left:50%;top:15px;transform:translateX(-50%);background:#ffffffd9;border:1px solid #d1e8f5;border-radius:999px;padding:8px 13px;font-size:11px;font-weight:800;white-space:nowrap;pointer-events:none;max-width:56%;overflow:hidden;text-overflow:ellipsis}
+.panel{position:absolute;right:14px;top:14px;width:min(246px,30vw);max-height:calc(100% - 28px);overflow:auto;background:var(--panel);border:1px solid #cfe6f3;border-radius:18px;padding:12px;box-shadow:0 8px 24px #5287a51c;scrollbar-width:thin}.panel h3{font-size:13px;margin:0 0 8px}.panel p{font-size:10px;line-height:1.45;color:var(--muted);margin:0 0 9px}button{font:inherit;border:0;border-radius:11px;padding:9px 10px;background:#e8f5fc;color:#315d78;font-weight:850;cursor:pointer;transition:transform .12s,filter .12s}button:hover{filter:brightness(.97);transform:translateY(-1px)}button:active{transform:translateY(1px)}button:disabled{opacity:.4;cursor:not-allowed;transform:none}.primary{background:#5b9fc5;color:white;width:100%;box-shadow:0 5px 12px #5b9fc533}.secondary{background:#f2f7fa}.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.toolgrid button{font-size:11px;padding:8px 5px}.toolgrid button.active{background:#f8dce4;color:#9b5266;outline:2px solid #efb7c6}.section{border-top:1px solid #e2eef5;margin-top:10px;padding-top:10px}.row{display:flex;align-items:center;gap:6px}.row>*{flex:1}.zoomrow button{padding:7px}.rangebox{margin:8px 0}.rangebox label{display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:#628096;margin-bottom:4px}.rangebox input{width:100%;accent-color:#5b9fc5}.tierselect{width:100%;padding:9px 10px;border:1px solid #cfe5f1;border-radius:11px;background:#f7fcff;color:#315d78;font:inherit;font-size:12px;font-weight:850}.shopgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.shopgrid button{padding:8px 2px;font-size:10px}.shopgrid button.owned{background:#e4f5e9;color:#36724b}.shopgrid button.selected{background:#ffe9c9;color:#82591d;outline:2px solid #efc26c}.placement-notice{margin:8px 0;padding:9px 10px;border-radius:12px;background:#fff4dc;border:1px solid #f0d7a5;color:#795a27;font-size:10px;line-height:1.5}.placement-notice .row{margin-top:6px}.layout-rows{display:flex;flex-direction:column;gap:8px;margin:13px 0}.layout-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:#f5faff;border:1px solid #e0edf4;border-radius:12px;text-align:left}.layout-row small{display:block;color:#7791a3;font-size:10px}.layout-row select{max-width:125px;padding:8px;border:1px solid #cfe5f1;border-radius:9px;background:white;color:#315d78;font:inherit;font-size:11px;font-weight:800}.layout-help{font-size:11px;color:#718c9e;line-height:1.55}#layoutPanel{z-index:12}.muted{color:#7895a7;font-size:10px;font-weight:700}.bottom{position:absolute;left:15px;bottom:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 285px);pointer-events:none}.key{background:#ffffffcf;border:1px solid #d0e8f5;border-radius:9px;padding:6px 9px;font-size:10px;color:#587a90;font-weight:800}.hidden{display:none!important}#toast{position:absolute;left:50%;bottom:19px;transform:translate(-50%,14px);opacity:0;background:#294f68;color:white;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:800;transition:.22s;pointer-events:none;white-space:nowrap;z-index:5}#toast.show{opacity:1;transform:translate(-50%,0)}
+#done{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#dff2f899;backdrop-filter:blur(3px);z-index:4;text-align:center}#done .modal{background:white;border:1px solid var(--line);border-radius:22px;padding:23px;max-width:300px;box-shadow:0 15px 45px #426c852b}#done h2{font-size:23px;margin:4px 0}#done p{font-size:12px;color:var(--muted);line-height:1.6}
+@media(max-width:700px){header{height:58px;padding:8px 12px}.sub{display:none}#stage{margin:0 6px 6px;border-radius:17px}.panel{top:auto;bottom:8px;right:8px;width:190px;max-height:65%;padding:9px}.hud{left:8px;top:8px}.stat{min-width:115px;padding:6px 8px}.hint{top:84px;max-width:55%;font-size:9px;padding:7px}.bottom{left:8px;bottom:9px;max-width:calc(100% - 205px);gap:4px}.key{font-size:8px;padding:5px 6px}.pill{font-size:9px;padding:7px 9px}}
+
+.adpanel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#dff2f8bd;backdrop-filter:blur(5px);z-index:8;padding:16px;text-align:center}
+.adpanel .modal{width:min(350px,100%);background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 15px 45px #426c852b}
+.adpanel h2{font-size:21px;margin:6px 0 8px}.adpanel p{font-size:12px;line-height:1.65;color:var(--muted)}
+.timerstat{border-color:#b7dff0}.timerline{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.palette{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}.swatch{height:27px;min-width:0;padding:0;border-radius:9px;border:2px solid #fff;box-shadow:0 0 0 1px #c9dce7}.swatch.active{outline:2px solid #477fa0;outline-offset:1px;transform:scale(1.06)}
+.paletteNote{font-size:10px;color:var(--muted);line-height:1.45;margin-top:6px}
+#nicknameInput:focus{outline:2px solid #9bcde3;outline-offset:1px}
+@media(max-width:700px){.palette{grid-template-columns:repeat(6,1fr)}.adpanel .modal{padding:18px}}
+
+/* Christmas home / landing page */
+#landing{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:clamp(12px,3vw,30px);overflow:auto;background:linear-gradient(135deg,rgba(12,49,76,.38),rgba(38,91,122,.18) 48%,rgba(238,248,255,.3));backdrop-filter:blur(1.5px)}
+#landing:before,#landing:after{content:"";position:absolute;inset:-100% 0 0;width:100%;height:200%;pointer-events:none;background-image:radial-gradient(3px 3px at 22px 35px,#fff 96%,transparent),radial-gradient(2px 2px at 94px 128px,#fff 96%,transparent),radial-gradient(4px 4px at 178px 72px,#ffffffed 96%,transparent),radial-gradient(2px 2px at 245px 188px,#fff 96%,transparent);background-size:270px 240px;opacity:.78;animation:snowDrift 8s linear infinite}
+#landing:after{background-size:190px 210px;opacity:.48;animation-duration:13s;animation-delay:-5s;transform:translateX(35px)}
+@keyframes snowDrift{from{transform:translateY(-5%)}to{transform:translateY(55%)}}
+.landing-card{position:relative;z-index:1;width:min(820px,98%);display:grid;grid-template-columns:1fr 1.08fr;gap:clamp(16px,3vw,30px);padding:clamp(18px,3.5vw,34px);border:1px solid #e4f2fa;border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(239,249,255,.91));box-shadow:0 24px 70px #153b5838}
+.landing-story{display:flex;flex-direction:column;justify-content:center;padding:8px 4px}
+.landing-kicker{display:inline-flex;align-self:flex-start;gap:7px;align-items:center;background:#e4f2f8;color:#4c7189;border-radius:999px;padding:7px 11px;font-size:10px;font-weight:950;letter-spacing:1px}
+.landing-story h1{font-size:clamp(34px,5vw,54px);line-height:1.05;letter-spacing:-2.5px;margin:17px 0 10px;color:#21445b}
+.landing-story h1 span{color:#4c9dcc}
+.landing-story p{font-size:13px;line-height:1.75;color:#658297;margin:0;max-width:310px}
+.landing-deco{margin-top:22px;display:flex;gap:7px;flex-wrap:wrap}
+.landing-deco span{background:#f4f8fb;border:1px solid #deebf2;border-radius:999px;padding:7px 10px;font-size:10px;font-weight:850;color:#59798e}
+.landing-controls{background:#fff;border:1px solid #e0edf4;border-radius:20px;padding:17px;box-shadow:0 8px 24px #42718b12}
+.landing-controls h2{font-size:16px;margin:0 0 12px;color:#2a5069}
+.landing-field{margin-top:10px}.landing-field label{display:block;font-size:10px;font-weight:900;color:#68879b;margin:0 0 5px}
+.landing-field input,.landing-field select{width:100%;padding:10px 11px;border:1px solid #d6e7f0;border-radius:11px;background:#f8fcff;color:#315d78;font:inherit;font-size:12px;font-weight:800}
+.landing-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.landing-note{font-size:10px;color:#7c96a7;line-height:1.5;margin:9px 0 0}
+#startSnowfield{margin-top:15px;padding:13px 14px;border-radius:14px;background:linear-gradient(110deg,#b9435e,#d66d75);color:#fff;font-size:14px;box-shadow:0 8px 18px #bd52603b}
+#startSnowfield:before{content:"🎄  "}
+.speed-boost{pointer-events:auto;width:min(230px,56vw);margin-top:2px;background:linear-gradient(110deg,#fff2cc,#ffe1a0);color:#79551a;border:1px solid #f1d18a;box-shadow:0 4px 13px #96733322;font-size:11px;padding:9px 11px;text-align:left}
+.speed-boost:disabled{opacity:1;background:#e8f5eb;color:#3d8052;border-color:#cce5d2}
+#gameHud{z-index:2}.hud .stat{backdrop-filter:blur(5px)}
+#stage{background:linear-gradient(#8fc5e1 0%,#cbe9f7 48%,#f5fbff 100%)}
+.landing-fairy-preview{display:flex;align-items:center;gap:12px;margin-top:24px;padding:12px 14px;border-radius:18px;background:linear-gradient(120deg,#e8f5fb,#fff6f1);border:1px solid #deedf4;max-width:310px}
+.landing-fairy-avatar{width:68px;height:68px;flex:none;display:grid;place-items:center;border-radius:22px;background:radial-gradient(circle,#fff 30%,#d9edf7 100%);font-size:42px;box-shadow:inset 0 0 0 1px #d0e6f1}
+.landing-fairy-preview strong{display:block;font-size:13px;color:#315d78}.landing-fairy-preview small{display:block;margin-top:4px;font-size:10px;color:#7893a5}
+.fairy-swatches{display:flex;gap:5px;margin-top:7px}.fairy-swatches i{display:block;width:12px;height:12px;border-radius:50%;border:1px solid #ffffff;box-shadow:0 0 0 1px #c9dce7}
+@media(max-width:700px){#landing{align-items:flex-start;padding:10px;overflow:auto}.landing-card{grid-template-columns:1fr;gap:12px;padding:14px;border-radius:20px;margin:auto}.landing-story{padding:2px 3px}.landing-story h1{font-size:34px;margin:8px 0}.landing-story p{font-size:11px}.landing-deco{margin-top:9px}.landing-controls{padding:13px}.landing-controls h2{font-size:14px}.landing-field input,.landing-field select{padding:9px}.speed-boost{font-size:10px;width:160px;padding:7px 8px}}
+
+</style>
+</head>
+<body>
+<div id="app">
+<header><div><div class="brand">눈이 <span>떼굴</span> ☃</div><div class="sub">눈을 모으고, 쌓고, 깎아 나만의 눈사람을 만들어요.</div></div><div class="pill">❄ 3D 겨울 공방</div></header>
+<main id="stage">
+<canvas id="game"></canvas>
+<div id="landing">
+  <section class="landing-card">
+    <div class="landing-story">
+      <div class="landing-kicker">🎄 CHRISTMAS SNOW FIELD · 3D MINI GAME</div>
+      <h1>눈이 <span>떼굴</span></h1>
+      <p>크리스마스 눈밭에서 작은 눈요정과 함께 눈덩이를 굴려봐. 눈을 모아 나만의 눈사람을 만들고, 조각하고, 색칠할 수 있어!</p>
+      <div class="landing-deco"><span>❄ 눈 내리는 겨울</span><span>🧚 나만의 요정</span><span>⛄ 눈사람 공방</span></div>
+      <div class="landing-fairy-preview"><div class="landing-fairy-avatar" id="fairyPreviewAvatar">🧚🏻‍♀️</div><div><strong id="fairyPreviewName">눈송이</strong><small>나와 함께 눈을 굴릴 요정</small><div class="fairy-swatches"><i id="outfitSwatch" style="background:#8dbbd5"></i><i id="hatSwatch" style="background:#9b83c8"></i><i id="wingSwatch" style="background:#daf4ff"></i></div></div></div>
+    </div>
+    <div class="landing-controls">
+      <h2>🧚 나만의 눈요정 만들기</h2>
+      <div class="landing-field"><label for="nicknameInput">눈요정 이름 정하기</label><input id="nicknameInput" value="눈송이" maxlength="12" placeholder="닉네임 (최대 12자)"></div>
+      <div class="landing-grid">
+        <div class="landing-field"><label for="fairyOutfit">요정 옷 색상</label><select id="fairyOutfit"><option value="#8dbbd5">겨울 하늘색</option><option value="#d97991">크리스마스 베리</option><option value="#9a83c5">라벤더</option><option value="#79aa8e">숲속 민트</option><option value="#e6b95d">별빛 골드</option></select></div>
+        <div class="landing-field"><label for="fairyHat">요정 모자</label><select id="fairyHat"><option value="#9b83c8">눈꽃 보라</option><option value="#c84d59">산타 레드</option><option value="#347b61">솔잎 그린</option><option value="#d4a83e">골드 스타</option><option value="#5c91b6">아이스 블루</option></select></div>
+        <div class="landing-field"><label for="fairyWings">요정 날개</label><select id="fairyWings"><option value="#daf4ff">얼음빛</option><option value="#f5c6da">벚꽃빛</option><option value="#b5e7d2">민트빛</option><option value="#ffe6a6">별빛 골드</option></select></div>
+        <div class="landing-field"><label for="tiers">눈사람 단수</label><select id="tiers"><option value="1">1단 · 큰 눈덩이</option><option value="2">2단</option><option value="3" selected>3단 · 기본</option><option value="4">4단</option><option value="5">5단 · 여러 개</option></select></div>
+      </div>
+      <p class="landing-note" id="landingTierInfo">눈밭에서 홈으로 돌아오면 단수를 다시 선택할 수 있어. 선택한 개수만큼 눈덩이를 각각 굴려야 해!</p>
+      <button id="startSnowfield" class="primary">눈밭으로 출발하기</button>
+      <p class="landing-note">요정의 옷과 모자 색은 언제든 홈 화면에서 바꿀 수 있어.</p>
+    </div>
+  </section>
+</div>
+<div class="hud" id="gameHud"><div class="stat"><small>눈덩이 제작 진행</small><strong><span id="rolledCount">0</span> / <span id="snowTotal">3</span>개 완료</strong><small id="snowCurrent">1번째 눈덩이 · 눈더미 0/2</small><div class="progress"><i id="bar"></i></div><small id="snowPatchStatus">눈더미가 눈밭에 있어!</small></div><div class="stat timerstat"><div class="timerline"><small>무료 채집 시간</small><strong><span id="timeLeft">70</span>초</strong></div><div class="progress"><i id="timeBar" style="width:100%"></i></div></div><div class="stat"><small>반짝이 보유</small><strong>✨ <span id="sparkleCount">0</span>개</strong><small id="flakeStatus">필드에 반짝이가 반짝이고 있어!</small></div><div class="stat"><small>진행 단계</small><strong id="stageText">눈 모으기</strong></div><button id="speedBoostButton" class="speed-boost">▶ 광고 보고 눈 빨리 굴리기</button></div>
+<div class="hud hidden" id="editHud"><div class="stat"><small>작업 모드</small><strong>눈사람 조각 공방</strong></div><div class="stat"><small>선택한 도구</small><strong id="toolName">조각칼</strong></div><div class="stat"><small>반짝이 보유</small><strong>✨ <span id="sparkleCountEdit">0</span>개</strong><small id="flakeStatusEdit">필드 반짝이 상태 확인 중</small></div></div>
+<div class="hint" id="hint">마우스로 끌거나 방향키를 눌러 눈덩이를 굴려봐!</div>
+<aside class="panel" id="panel">
+  <section id="collectPanel"><h3>🎄 크리스마스 눈밭</h3><p id="fairyStatusName" style="font-weight:900;color:#3e6f8b">눈송이 요정과 함께 눈을 모아봐!</p><p id="snowNeedText">선택한 단수만큼 눈덩이를 각각 굴려야 해. 눈덩이마다 눈더미를 2번 이상 지나가 줘.</p><button id="buildBtn" class="primary" disabled>눈을 더 굴려줘!</button><button id="backToStudio" class="primary hidden" style="margin-top:7px">⛄ 조각 공방으로 돌아가기</button><button id="fieldHome" class="secondary" style="width:100%;margin-top:7px">🏠 홈 화면으로</button><div class="section"><div class="muted">조작 방법</div><p style="margin:5px 0 0">마우스 드래그 또는 WASD / 방향키로 이동해요. 파란 눈더미에 닿으면 눈덩이가 커져요.</p></div></section>
+  <section id="editPanel" class="hidden">
+    <h3>🧊 조각 도구</h3><div class="toolgrid">
+      <button data-tool="knife" class="active">🔪 기본 조각칼</button><button data-tool="chisel">🪛 정밀 끌</button>
+      <button data-tool="scoop">🥄 둥근 스쿠프</button><button data-tool="water">💧 물 다듬기</button>
+      <button data-tool="snow">❄ 눈 덧붙이기</button><button data-tool="paint" id="paintTool" disabled>🖌 색칠 붓 🔒</button>
+    </div>
+    <div class="section" id="paletteSection"><h3>🎨 눈 색상 팔레트</h3><p id="paletteLockText">광고를 시청하면 색칠 기능과 색상 팔레트가 열려!</p><button id="unlockPalette" class="primary">광고 보고 색상 팔레트 열기</button>
+    <div id="colorPalette" class="hidden"><div class="palette">
+      <button class="swatch active" data-color="#f5a8b8" style="background:#f5a8b8" aria-label="벚꽃 핑크"></button>
+      <button class="swatch" data-color="#e85d75" style="background:#e85d75" aria-label="크리스마스 레드"></button>
+      <button class="swatch" data-color="#b8324a" style="background:#b8324a" aria-label="루비 레드"></button>
+      <button class="swatch" data-color="#f4c66a" style="background:#f4c66a" aria-label="골드"></button>
+      <button class="swatch" data-color="#ffe8a3" style="background:#ffe8a3" aria-label="바닐라 옐로"></button>
+      <button class="swatch" data-color="#cf9d42" style="background:#cf9d42" aria-label="앰버"></button>
+      <button class="swatch" data-color="#83c5e8" style="background:#83c5e8" aria-label="스카이 블루"></button>
+      <button class="swatch" data-color="#3f9fc8" style="background:#3f9fc8" aria-label="오션 블루"></button>
+      <button class="swatch" data-color="#244d78" style="background:#244d78" aria-label="딥 네이비"></button>
+      <button class="swatch" data-color="#98c99b" style="background:#98c99b" aria-label="세이지"></button>
+      <button class="swatch" data-color="#438b68" style="background:#438b68" aria-label="포레스트 그린"></button>
+      <button class="swatch" data-color="#1f6047" style="background:#1f6047" aria-label="홀리 그린"></button>
+      <button class="swatch" data-color="#b4a0e8" style="background:#b4a0e8" aria-label="라벤더"></button>
+      <button class="swatch" data-color="#8055b7" style="background:#8055b7" aria-label="바이올렛"></button>
+      <button class="swatch" data-color="#e4a6d8" style="background:#e4a6d8" aria-label="라일락 핑크"></button>
+      <button class="swatch" data-color="#f28e67" style="background:#f28e67" aria-label="살구 오렌지"></button>
+      <button class="swatch" data-color="#d95b2b" style="background:#d95b2b" aria-label="탠저린"></button>
+      <button class="swatch" data-color="#9b5b37" style="background:#9b5b37" aria-label="시나몬"></button>
+      <button class="swatch" data-color="#c7a17b" style="background:#c7a17b" aria-label="카라멜"></button>
+      <button class="swatch" data-color="#6b4938" style="background:#6b4938" aria-label="초콜릿"></button>
+      <button class="swatch" data-color="#e4e9ef" style="background:#e4e9ef" aria-label="실버"></button>
+      <button class="swatch" data-color="#ffffff" style="background:#ffffff" aria-label="화이트"></button>
+      <button class="swatch" data-color="#9ca8b4" style="background:#9ca8b4" aria-label="쿨 그레이"></button>
+      <button class="swatch" data-color="#303d50" style="background:#303d50" aria-label="차콜"></button>
+      <button class="swatch" data-color="#f7d7c4" style="background:#f7d7c4" aria-label="피치 크림"></button>
+      <button class="swatch" data-color="#d7b7a5" style="background:#d7b7a5" aria-label="로즈 베이지"></button>
+      <button class="swatch" data-color="#a8d8d0" style="background:#a8d8d0" aria-label="민트"></button>
+      <button class="swatch" data-color="#4caaa0" style="background:#4caaa0" aria-label="터키석"></button>
+      <button class="swatch" data-color="#f0a8a0" style="background:#f0a8a0" aria-label="코랄"></button>
+      <button class="swatch" data-color="#bb6d78" style="background:#bb6d78" aria-label="더스티 로즈"></button>
+      <button class="swatch" data-color="#8a9bca" style="background:#8a9bca" aria-label="더스티 블루"></button>
+      <button class="swatch" data-color="#d0c1f0" style="background:#d0c1f0" aria-label="페리윙클"></button>
+      <button class="swatch" data-color="#c6d98b" style="background:#c6d98b" aria-label="라임 크림"></button>
+      <button class="swatch" data-color="#e8d8b8" style="background:#e8d8b8" aria-label="샴페인"></button>
+      <button class="swatch" data-color="#a8b7c8" style="background:#a8b7c8" aria-label="스틸 블루"></button>
+      <button class="swatch" data-color="#7b8792" style="background:#7b8792" aria-label="슬레이트"></button>
+    </div>
+    <div class="rangebox paint-size"><label><span>색칠 붓 크기</span><span id="paintBrushVal">0.28</span></label><input id="paintBrush" type="range" min="0.06" max="0.72" step="0.01" value="0.28"></div>
+    <div class="paletteNote">색칠 붓을 선택한 뒤 눈사람 표면을 드래그해 원하는 부분만 색칠해 봐.</div></div></div>
+    <div class="rangebox"><label><span>조각 범위</span><span id="brushVal">0.22</span></label><input id="brush" type="range" min="0.10" max="0.48" step="0.01" value="0.22"></div>
+    <div class="rangebox"><label><span>깎는 깊이</span><span id="depthVal">보통</span></label><input id="depth" type="range" min="0.008" max="0.065" step="0.003" value="0.026"></div>
+    <p id="toolTip">눈사람 표면을 누른 채 드래그하면 눈이 조금씩 깎여요.</p>
+    <div class="section"><h3>🔍 확대 · 축소</h3><div class="row zoomrow"><button id="zoomOut">− 축소</button><button id="zoomIn">＋ 확대</button><button id="zoomReset">초기화</button></div></div>
+    <div class="section"><h3>🎀 장식 상점 <span class="muted" id="coinCount">✨ 0개</span></h3><p>같은 장식도 여러 번 붙일 수 있어. 장식을 고른 뒤 눈사람의 원하는 위치를 클릭해 줘. 이미 붙인 장식은 마우스로 잡아 끌어 바로 옮기거나 제거할 수 있어.</p><div id="placementNotice" class="placement-notice hidden"><strong id="placementText">장식을 놓을 위치를 눈사람에서 선택해 줘.</strong><div class="row"><button id="cancelPlacement" class="secondary" type="button">배치 취소</button></div></div><div id="decorationActions" class="placement-notice hidden"><strong id="selectedDecorationText">선택한 장식</strong><div class="row"><button id="moveDecoration" type="button">↔ 위치 옮기기</button><button id="removeDecoration" class="secondary" type="button">✕ 제거</button></div><button id="clearDecorationSelection" class="secondary" style="width:100%;margin-top:6px" type="button">선택 해제</button></div><div class="shopgrid" id="shop"><button data-item="hat">🎩 모자<br>2❄</button><button data-item="scarf">🧣 목도리<br>2❄</button><button data-item="eyes">👀 눈<br>1❄</button><button data-item="nose">🥕 코<br>1❄</button><button data-item="arms">🪵 팔<br>2❄</button><button data-item="cheeks">😊 볼<br>1❄</button><button data-item="buttons">🔘 단추 1개<br>1❄</button><button data-item="earmuffs">🎧 귀마개<br>3❄</button><button data-item="crown">👑 왕관<br>4❄</button></div></div>
+    <div class="section"><h3>✨ 반짝이 더 모으기</h3><p>장식 코인이 부족하면 눈밭으로 돌아가 반짝이를 주워와. 주운 반짝이는 약 10초 뒤 같은 장소에 다시 나타나!</p><button id="goCollect" class="secondary" style="width:100%">🏠 홈 / 눈밭 랜딩으로 돌아가기</button></div>
+    <div class="section"><h3>✨ 작품 관리</h3><div class="row"><button id="saveArt" class="primary">작품 저장</button><button id="undoCarve" class="secondary">조각 초기화</button></div><button id="restart" class="secondary" style="width:100%;margin-top:6px">↻ 새 눈사람 만들기</button></div>
+  </section>
+</aside>
+<div class="bottom" id="gameHelp"><span class="key">🖱 드래그: 눈덩이 이동</span><span class="key">⌨ WASD / 방향키: 이동</span><span class="key">✨ 반짝이는 조각: 수집</span></div>
+<div class="bottom hidden" id="editHelp"><span class="key">🔪 눈사람 위 드래그: 조각</span><span class="key">💧 물: 표면 다듬기</span><span class="key">🖱 빈 곳 드래그: 회전</span><span class="key">장식 클릭: 선택·이동·제거</span><span class="key">휠: 확대 / 축소</span></div>
+<div class="adpanel" id="timeUpPanel"><div class="modal"><div style="font-size:38px">✨⏰</div><h2>무료 채집 시간이 끝났어!</h2><p>반짝이를 더 모으고 싶다면 광고를 보고 15초를 추가할 수 있어.<br>모은 눈과 반짝이는 그대로 유지돼.</p><button class="primary" id="extendTimeAd">▶ 광고 보고 15초 더 채집하기</button><button class="secondary" id="finishCollect" style="width:100%;margin-top:7px">채집 마치기</button><p class="paletteNote">개발용 미리보기에서는 실제 광고 대신 테스트 보상 창이 열려.</p></div></div>
+<div class="adpanel" id="rewardAdPanel"><div class="modal"><div style="font-size:38px">📺✨</div><h2 id="rewardAdTitle">보상형 광고</h2><p id="rewardAdDescription">광고 시청을 완료하면 보상을 받을 수 있어.</p><button class="primary" id="mockAdComplete">테스트 광고 시청 완료</button><button class="secondary" id="mockAdCancel" style="width:100%;margin-top:7px">취소</button><p class="paletteNote">테스트용 보상 화면 · 실제 광고 네트워크는 아직 연결되지 않았어.</p></div></div>
+<div id="toast"></div>
+<div class="adpanel" id="layoutPanel"><div class="modal"><div style="font-size:38px">⛄📐</div><h2>눈덩이 배치하기</h2><p class="layout-help">굴린 눈덩이를 모두 사용해야 해. 각 눈덩이를 어느 위치에 놓을지 직접 선택해 줘. 같은 위치를 두 번 선택할 수 없어.</p><div id="ballLayoutRows" class="layout-rows"></div><button id="confirmLayout" class="primary" disabled>이 배치로 눈사람 만들기</button><button id="cancelLayout" class="secondary" style="width:100%;margin-top:7px">눈밭으로 돌아가기</button></div></div>
+<div id="done"><div class="modal"><div style="font-size:40px">⛄✨</div><h2>눈사람 완성!</h2><p>이제 조각 공방에서 눈사람을 확대하고<br>직접 깎아 나만의 작품으로 만들어봐.</p><button class="primary" id="enterStudio">조각 공방 입장하기</button></div></div>
+</main></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=s=>document.querySelector(s), canvas=$('#game'), stage=$('#stage');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xe4f5fc,20,44);
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);
+scene.add(new THREE.HemisphereLight(0xffffff,0xa7c8d9,2.05));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-6,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const material=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const ground=new THREE.Mesh(new THREE.CircleGeometry(20,80),material(0xf5fbff));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(40,40,0xd5eaf4,0xe4f2f8);grid.position.y=-.06;grid.material.transparent=true;grid.material.opacity=.22;scene.add(grid);
+// Snow-covered Christmas trees, baubles and tiny warm lights around the clearing.
+const ornamentColors=[0xc94d5d,0xe9bd58,0x75aebd,0xf4e9d4,0x6e9d78];
+for(let i=0;i<26;i++){
+ const a=i/26*Math.PI*2,r=13.5+Math.random()*3.2,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.07,.13,.68,8),material(0x84604c));trunk.position.set(x,.28,z);trunk.castShadow=true;scene.add(trunk);
+ for(let j=0;j<3;j++){const cone=new THREE.Mesh(new THREE.ConeGeometry(.78-j*.14,1.35,8),material(j===0?0x2f796d:0x438a7b));cone.position.set(x,.78+j*.52,z);cone.castShadow=true;scene.add(cone);}
+ const star=new THREE.Mesh(new THREE.OctahedronGeometry(.23,0),new THREE.MeshStandardMaterial({color:0xffd66f,emissive:0x9e641d,emissiveIntensity:.35,metalness:.35,roughness:.3}));star.position.set(x,2.65,z);scene.add(star);
+ for(let k=0;k<7;k++){const angle=k*2.4+i*.7,yy=.72+(k%4)*.39,rr=.52-(k%4)*.095;const bulb=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),new THREE.MeshStandardMaterial({color:ornamentColors[(k+i)%ornamentColors.length],emissive:ornamentColors[(k+i)%ornamentColors.length],emissiveIntensity:.2,roughness:.3}));bulb.position.set(x+Math.cos(angle)*rr,yy,z+Math.sin(angle)*rr);scene.add(bulb);}
+}
+// Snowball growth and reusable sparkle collectibles
+const player=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),material(0xfafcff,.78));player.castShadow=true;player.position.set(0,.62,4);scene.add(player);
+let playerRadius=.62,snowCollected=0,sparkles=0,phase='home',pointerDir={x:0,z:0};
+// A little fairy rolls alongside the growing snowball; the name tag is editable by the player.
+const fairyGroup=new THREE.Group();scene.add(fairyGroup);
+const fairySkin=material(0xffd9c5),fairyCloth=material(0x8dbbd5),fairyHatMat=material(0x9b83c8),fairyWingMat=new THREE.MeshStandardMaterial({color:0xdaf4ff,transparent:true,opacity:.72,roughness:.35,side:THREE.DoubleSide});
+const fairyBody=new THREE.Mesh(new THREE.SphereGeometry(.27,20,16),fairyCloth);fairyBody.scale.set(.9,1.45,.62);fairyBody.position.y=.65;fairyGroup.add(fairyBody);
+const fairyHead=new THREE.Mesh(new THREE.SphereGeometry(.235,22,18),fairySkin);fairyHead.position.y=1.12;fairyGroup.add(fairyHead);
+for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,10,8),material(0x263d50));eye.position.set(side*.075,1.15,.207);fairyGroup.add(eye);const wing=new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),fairyWingMat);wing.scale.set(.65,1.35,.16);wing.position.set(side*.29,.86,-.12);wing.rotation.z=side*-.3;fairyGroup.add(wing);const arm=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.38,10),fairySkin);arm.position.set(side*.29,.66,0);arm.rotation.z=side*-.65;fairyGroup.add(arm);const leg=new THREE.Mesh(new THREE.CylinderGeometry(.055,.06,.28,10),material(0x526d88));leg.position.set(side*.105,.2,0);fairyGroup.add(leg);}
+const hatBrim=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.07,24),fairyHatMat);hatBrim.position.y=1.34;fairyGroup.add(hatBrim);const hatCone=new THREE.Mesh(new THREE.ConeGeometry(.22,.55,24),fairyHatMat);hatCone.position.y=1.63;hatCone.rotation.z=-.14;fairyGroup.add(hatCone);const hatPom=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),material(0xffffff));hatPom.position.set(-.06,1.91,0);fairyGroup.add(hatPom);
+const nameCanvas=document.createElement('canvas');nameCanvas.width=512;nameCanvas.height=128;const nameCtx=nameCanvas.getContext('2d');const nameTexture=new THREE.CanvasTexture(nameCanvas);const nameSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:nameTexture,transparent:true,depthTest:false}));nameSprite.scale.set(1.55,.39,1);nameSprite.position.y=2.22;fairyGroup.add(nameSprite);
+function updateFairyName(){const name=($('#nicknameInput')?.value||'눈요정').trim().slice(0,12)||'눈요정';nameCtx.clearRect(0,0,512,128);nameCtx.fillStyle='rgba(255,255,255,.92)';nameCtx.beginPath();nameCtx.roundRect(14,16,484,96,34);nameCtx.fill();nameCtx.fillStyle='#315c78';nameCtx.font='bold 48px sans-serif';nameCtx.textAlign='center';nameCtx.textBaseline='middle';nameCtx.fillText(name,256,66,450);nameTexture.needsUpdate=true;}
+updateFairyName();$('#nicknameInput').addEventListener('input',()=>{updateFairyName();const n=$('#nicknameInput').value.trim()||'눈요정';$('#fairyStatusName').textContent=n+' 요정과 함께 눈을 모아봐!';$('#fairyPreviewName').textContent=n;});
+function applyFairyCustomization(){fairyCloth.color.set($('#fairyOutfit').value);fairyHatMat.color.set($('#fairyHat').value);fairyWingMat.color.set($('#fairyWings').value);$('#outfitSwatch').style.background=$('#fairyOutfit').value;$('#hatSwatch').style.background=$('#fairyHat').value;$('#wingSwatch').style.background=$('#fairyWings').value;}
+['#fairyOutfit','#fairyHat','#fairyWings'].forEach(sel=>$(sel).addEventListener('change',applyFairyCustomization));applyFairyCustomization();
+let collectRemaining=70,collectTimeLimit=70,collectDeadline=0,collectTimerStarted=false,collectionLocked=false,rewardTarget=null,paletteUnlocked=false,selectedColor='#f5a8b8';
+let speedBoostUntil=0;const speedBoostDuration=30000;
+const keys={},patches=[],flakes=[],RESPAWN_MS=10000,SNOW_RESPAWN_MS=10000;
+function makePatch(x,z){const m=new THREE.Mesh(new THREE.CircleGeometry(.8+Math.random()*.45,20),new THREE.MeshBasicMaterial({color:0xc4e8f8,transparent:true,opacity:.52}));m.rotation.x=-Math.PI/2;m.position.set(x,.006,z);scene.add(m);patches.push({x,z,mesh:m,active:true,respawnAt:0});}
+for(let i=0;i<34;i++){const x=(Math.random()-.5)*23,z=(Math.random()-.5)*21;if(Math.hypot(x,z-4)>2.3)makePatch(x,z);}
+const crystalGeo=new THREE.OctahedronGeometry(.16,0),crystalMat=new THREE.MeshStandardMaterial({color:0x83c9e8,emissive:0x4d9dc5,emissiveIntensity:.45});
+function makeFlake(){const x=(Math.random()-.5)*22,z=(Math.random()-.5)*19,m=new THREE.Mesh(crystalGeo,crystalMat);m.position.set(x,.32,z);m.castShadow=true;scene.add(m);flakes.push({mesh:m,baseY:m.position.y,phase:Math.random()*6,respawnAt:0});}
+for(let i=0;i<22;i++)makeFlake();
+const fallPos=[];for(let i=0;i<1150;i++)fallPos.push((Math.random()-.5)*40,Math.random()*16,(Math.random()-.5)*34);const fallGeo=new THREE.BufferGeometry();fallGeo.setAttribute('position',new THREE.Float32BufferAttribute(fallPos,3));const snowFall=new THREE.Points(fallGeo,new THREE.PointsMaterial({color:0xffffff,size:.115,transparent:true,opacity:.96,sizeAttenuation:true}));scene.add(snowFall);
+// Snowman meshes and sculpting state
+const snowmanGroup=new THREE.Group();snowmanGroup.position.x=3;scene.add(snowmanGroup);let snowman=null,parts=[],decorations={},selectedTool='knife',brushSize=.22,paintBrushSize=.28,carveDepth=.026,studioDefaultDistance=8.3;
+const rolledBalls=[];let pendingDecoration=null,ballAssignments=[];const MIN_SNOW_PER_BALL=2;
+function buildNeighbors(geo){const count=geo.attributes.position.count,arr=Array.from({length:count},()=>new Set()),idx=geo.index.array;for(let i=0;i<idx.length;i+=3){const a=idx[i],b=idx[i+1],c=idx[i+2];arr[a].add(b);arr[a].add(c);arr[b].add(a);arr[b].add(c);arr[c].add(a);arr[c].add(b);}return arr.map(s=>[...s]);}
+function makePart(radius,y){const geo=new THREE.SphereGeometry(radius,72,56);const colors=new Float32Array(geo.attributes.position.count*3);colors.fill(1);geo.setAttribute('color',new THREE.BufferAttribute(colors,3));const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.94,metalness:0}));mesh.position.set(0,y,0);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData.basePositions=geo.attributes.position.array.slice();mesh.userData.baseColors=colors.slice();mesh.userData.radius=radius;mesh.userData.neighbors=buildNeighbors(geo);snowmanGroup.add(mesh);parts.push(mesh);return mesh;}
+function selectedTiers(){return Number($('#tiers').value)||3;}
+function minimumSnow(){return MIN_SNOW_PER_BALL;}
+function createSnowman(){parts.forEach(p=>snowmanGroup.remove(p));Object.values(decorations).flat().forEach(o=>snowmanGroup.remove(o));parts=[];decorations={};pendingDecoration=null;
+ const tiers=selectedTiers();
+ if(rolledBalls.length!==tiers)throw new Error(`눈덩이 ${tiers}개를 모두 굴려야 해.`);
+ const bySlot=Array(tiers).fill(null);rolledBalls.forEach((ball,i)=>{const slot=ballAssignments[i];if(slot==null||bySlot[slot])throw new Error('눈덩이 배치가 올바르지 않아.');bySlot[slot]=ball;});
+ const radii=bySlot.map(ball=>THREE.MathUtils.clamp(ball.radius,.62,1.65)),centers=[];
+ centers[0]=radii[0];for(let i=1;i<tiers;i++)centers[i]=centers[i-1]+radii[i-1]+radii[i]*.78;
+ const made=radii.map((r,i)=>makePart(r,centers[i]));const height=centers[tiers-1]+radii[tiers-1];
+ snowman={parts:made,base:made[0],middle:made[Math.floor((tiers-1)/2)],head:made[tiers-1],radii,centers,tiers,totalHeight:height,baseRadius:radii[0],topRadius:radii[tiers-1]};
+ studioDefaultDistance=Math.max(6.2,height*1.9);
+}
+function availableFlakes(){return flakes.filter(f=>f.mesh.visible).length;}
+function refreshFlakeStatus(now=performance.now()){
+ const available=availableFlakes(),waiting=flakes.filter(f=>!f.mesh.visible&&f.respawnAt>0);
+ const next=waiting.length?Math.max(0,Math.ceil((Math.min(...waiting.map(f=>f.respawnAt))-now)/1000)):0;
+ const status=available?`필드에 ${available}개 · ${waiting.length}개 재생성 대기 (다음 ${next}초)`:`반짝이 재생성까지 ${next}초 · 잠시 후 다시 주워봐!`;
+ $('#flakeStatus').textContent=status;$('#flakeStatusEdit').textContent=status;
+}
+function refreshSnowPatchStatus(now=performance.now()){
+ const available=patches.filter(p=>p.active).length,waiting=patches.filter(p=>!p.active&&p.respawnAt>0);
+ const next=waiting.length?Math.max(0,Math.ceil((Math.min(...waiting.map(p=>p.respawnAt))-now)/1000)):0;
+ $('#snowPatchStatus').textContent=available?`눈더미 ${available}곳 · ${waiting.length}곳 재생성 대기 (다음 ${next}초)`:`눈더미 재생성까지 ${next}초 · 잠시 후 다시 굴려봐!`;
+}
+function startCollectionTimer(){if(phase!=='collect'||collectionLocked||collectTimerStarted)return;collectTimerStarted=true;collectDeadline=performance.now()+collectRemaining*1000;}
+function pauseCollectionTimer(){if(collectTimerStarted){collectRemaining=Math.max(0,(collectDeadline-performance.now())/1000);collectTimerStarted=false;}}
+function updateCollectionTimer(now){if(phase==='collect'&&collectTimerStarted&&!collectionLocked){collectRemaining=Math.max(0,(collectDeadline-now)/1000);if(collectRemaining<=0){collectRemaining=0;collectionLocked=true;pointerDir.x=0;pointerDir.z=0;$('#timeUpPanel').style.display='flex';toast('무료 채집 시간이 끝났어!');}}const timeText=Math.ceil(collectRemaining);$('#timeLeft').textContent=String(timeText);$('#timeBar').style.width=(collectRemaining/Math.max(1,collectTimeLimit)*100)+'%';}
+function refreshUI(now=performance.now()){
+ const tiers=selectedTiers(),need=minimumSnow(),complete=rolledBalls.length,currentIndex=Math.min(complete+1,tiers),progress=Math.min(100,snowCollected/need*100);
+ $('#rolledCount').textContent=complete;$('#snowTotal').textContent=tiers;$('#snowCurrent').textContent=complete<tiers?`${currentIndex}번째 눈덩이 · 눈더미 ${snowCollected}개 (최소 ${need}개)`:'모든 눈덩이 준비 완료';$('#bar').style.width=progress+'%';
+ $('#sparkleCount').textContent=sparkles;$('#sparkleCountEdit').textContent=sparkles;$('#stageText').textContent=complete>=tiers?'눈덩이 배치':`${currentIndex}번째 눈덩이 굴리기`;
+ $('#snowNeedText').textContent=complete<tiers?`${tiers}단 눈사람에는 눈덩이 ${tiers}개가 필요해. 현재 ${currentIndex}번째 눈덩이를 굴리는 중이야. 각각 눈더미를 ${need}번 이상 지나가 줘.`:`눈덩이 ${tiers}개를 모두 굴렸어. 배치 버튼을 눌러 각 눈덩이 위치를 정해 줘.`;
+ $('#landingTierInfo').textContent=`${tiers}단을 선택했어. 눈덩이 ${tiers}개를 각각 굴려야 하고, 눈덩이마다 눈더미를 ${need}번 이상 지나가야 해. 더 굴리면 해당 눈덩이가 커져!`;
+ const allReady=complete>=tiers;const canConfirm=snowCollected>=need&&complete<tiers;
+ $('#buildBtn').disabled=!!snowman||(!allReady&&!canConfirm);$('#buildBtn').textContent=allReady?'⛄ 눈덩이 배치하기':currentIndex===tiers?`❄ ${currentIndex}번째 눈덩이 확정하고 배치하기`:`❄ ${currentIndex}번째 눈덩이 확정하고 다음 굴리기`;
+ $('#buildBtn').classList.toggle('hidden',!!snowman);$('#backToStudio').classList.toggle('hidden',!snowman);
+ $('#tiers').disabled=!!snowman||phase!=='home';
+ $('#coinCount').textContent=`✨ ${sparkles}개`;updateCollectionTimer(now);
+ updateDecorationShop();
+ refreshFlakeStatus(now);refreshSnowPatchStatus(now);
+}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1800);}
+function updateSpeedBoostButton(now=performance.now()){const btn=$('#speedBoostButton');if(!btn)return;const left=Math.max(0,Math.ceil((speedBoostUntil-now)/1000));if(collectionLocked){btn.disabled=true;btn.textContent='채집 시간이 끝났어';}else if(left>0){btn.disabled=true;btn.textContent=`⚡ 빠르게 굴리는 중 · ${left}초`;}else{btn.disabled=false;btn.textContent='▶ 광고 보고 눈 빨리 굴리기';}}
+function openRewardAd(target){rewardTarget=target;$('#rewardAdTitle').textContent=target==='time'?'채집 시간 15초 추가 광고':target==='speed'?'눈 굴리기 속도 부스트 광고':'색상 팔레트 잠금 해제 광고';$('#rewardAdDescription').textContent=target==='time'?'테스트 광고 시청을 완료하면 채집 시간이 15초 연장돼.':target==='speed'?'광고 시청을 완료하면 30초 동안 눈덩이를 더 빠르게 굴릴 수 있어.':'테스트 광고 시청을 완료하면 다양한 색으로 눈사람을 칠할 수 있어.';$('#rewardAdPanel').style.display='flex';}
+function completeRewardAd(){const target=rewardTarget;rewardTarget=null;$('#rewardAdPanel').style.display='none';if(target==='time'){collectRemaining=15;collectTimeLimit=15;collectionLocked=false;collectTimerStarted=true;collectDeadline=performance.now()+15000;$('#timeUpPanel').style.display='none';toast('보상 완료! 채집 시간 15초 추가 ✨');}else if(target==='speed'){speedBoostUntil=performance.now()+speedBoostDuration;updateSpeedBoostButton();toast('30초 동안 눈을 빠르게 굴릴 수 있어! ⚡');}else if(target==='palette'){paletteUnlocked=true;$('#unlockPalette').classList.add('hidden');$('#paletteLockText').textContent='색상 팔레트가 열렸어! 색칠 붓과 원하는 색을 선택해 봐.';$('#colorPalette').classList.remove('hidden');$('#paintTool').disabled=false;$('#paintTool').textContent='🖌 색칠 붓';selectedTool='paint';updateToolUI();toast('색상 팔레트 잠금 해제! 마음껏 꾸며봐 🎨');}}
+$('#extendTimeAd').addEventListener('click',()=>openRewardAd('time'));$('#speedBoostButton').addEventListener('click',()=>{if(phase==='collect'&&!collectionLocked&&speedBoostUntil<=performance.now())openRewardAd('speed');});$('#unlockPalette').addEventListener('click',()=>{if(!paletteUnlocked)openRewardAd('palette');});$('#mockAdComplete').addEventListener('click',completeRewardAd);$('#mockAdCancel').addEventListener('click',()=>{$('#rewardAdPanel').style.display='none';rewardTarget=null;});
+$('#finishCollect').addEventListener('click',()=>{if(rolledBalls.length===selectedTiers()){showLayoutPanel();return;}if(snowCollected>=minimumSnow()){confirmCurrentBall();if(rolledBalls.length===selectedTiers()){showLayoutPanel();return;}toast(`눈덩이 ${rolledBalls.length}개를 완성했어. 남은 ${selectedTiers()-rolledBalls.length}개를 더 굴려야 해. 광고로 채집 시간을 연장해 줘!`);}else{toast(`현재 눈덩이에 눈더미가 ${minimumSnow()-snowCollected}개 더 필요해. 광고로 채집 시간을 연장해 줘.`);}$('#timeUpPanel').style.display='flex';});
+function collectSnow(p,time){if(p){p.active=false;p.mesh.visible=false;p.respawnAt=time+SNOW_RESPAWN_MS;}snowCollected++;playerRadius=Math.min(1.65,.62+snowCollected*.14);player.scale.setScalar(playerRadius/.62);refreshUI(time);if(snowCollected===minimumSnow())toast('이 눈덩이를 확정할 수 있어! 더 굴리면 크기가 더 커져.');}
+function collectSparkle(f,time){sparkles++;f.mesh.visible=false;f.respawnAt=time+RESPAWN_MS;refreshUI(time);toast(`반짝이 +1개! 현재 ${sparkles}개 ✨`);}
+function tierPositionLabel(slot,tiers){if(tiers===1)return '중앙';if(slot===0)return '맨 아래';if(slot===tiers-1)return '맨 위';return `${slot+1}번째`}
+function confirmCurrentBall(){if(rolledBalls.length>=selectedTiers())return;if(snowCollected<minimumSnow()){toast(`눈더미를 ${minimumSnow()}번 이상 지나가야 눈덩이를 확정할 수 있어.`);return;}rolledBalls.push({snowUnits:snowCollected,radius:playerRadius});const finished=rolledBalls.length;if(finished<selectedTiers()){snowCollected=0;playerRadius=.62;player.scale.setScalar(1);player.position.set(-4+(finished%3)*4,.62,4);player.rotation.set(0,0,0);pointerDir.x=0;pointerDir.z=0;toast(`${finished}번째 눈덩이 완성! 이제 ${finished+1}번째 눈덩이를 굴려봐.`);}else{toast('모든 눈덩이를 굴렸어! 이제 원하는 순서로 쌓아보자.');}refreshUI();}
+function showLayoutPanel(){if(rolledBalls.length!==selectedTiers()){toast('선택한 단수만큼 눈덩이를 모두 굴려야 해.');return;}const t=selectedTiers();if(ballAssignments.length!==t||ballAssignments.some(v=>v<0)){ballAssignments=Array(t).fill(-1);const sorted=rolledBalls.map((b,i)=>({i,r:b.radius})).sort((a,b)=>b.r-a.r);sorted.forEach((entry,slot)=>ballAssignments[entry.i]=slot);}const rows=$('#ballLayoutRows');rows.innerHTML=rolledBalls.map((b,i)=>{const size=b.radius<.95?'작은 눈덩이':b.radius<1.3?'중간 눈덩이':'큰 눈덩이';const opts=Array.from({length:t},(_,slot)=>`<option value="${slot}" ${ballAssignments[i]===slot?'selected':''}>${tierPositionLabel(slot,t)}</option>`).join('');return `<div class="layout-row"><div><strong>눈덩이 ${i+1}</strong><small>${size} · 눈더미 ${b.snowUnits}개</small></div><select data-ball-index="${i}" aria-label="눈덩이 ${i+1} 배치 위치">${opts}</select></div>`;}).join('');rows.querySelectorAll('select').forEach(sel=>sel.addEventListener('change',()=>{const used=new Set([...rows.querySelectorAll('select')].filter(x=>x!==sel).map(x=>Number(x.value)));if(used.has(Number(sel.value))){toast('이미 다른 눈덩이가 선택한 위치야.');sel.value=String(ballAssignments[Number(sel.dataset.ballIndex)]);return;}ballAssignments[Number(sel.dataset.ballIndex)]=Number(sel.value);refreshLayoutOptions();}));refreshLayoutOptions();$('#timeUpPanel').style.display='none';$('#done').style.display='none';$('#layoutPanel').style.display='flex';}
+function refreshLayoutOptions(){const selects=[...$('#ballLayoutRows').querySelectorAll('select')];selects.forEach(sel=>{const own=Number(sel.value);selects.forEach(other=>{if(other===sel)return;[...sel.options].forEach(opt=>{opt.disabled=Number(opt.value)!==own&&Number(opt.value)===Number(other.value);});});});const vals=selects.map(x=>Number(x.value));$('#confirmLayout').disabled=vals.length!==selectedTiers()||new Set(vals).size!==vals.length||vals.some(x=>!Number.isInteger(x));}
+$('#confirmLayout').addEventListener('click',()=>{try{createSnowman();$('#layoutPanel').style.display='none';enterEdit();}catch(err){toast(err.message||'눈덩이 배치를 확인해 줘.');}});
+$('#cancelLayout').addEventListener('click',()=>{$('#layoutPanel').style.display='none';$('#timeUpPanel').style.display='none';returnToLanding();});
+function confirmOrContinueBall(){if(rolledBalls.length<selectedTiers()){confirmCurrentBall();if(rolledBalls.length===selectedTiers())showLayoutPanel();}}
+function enterEdit(){pauseCollectionTimer();phase='edit';fairyGroup.visible=false;player.visible=false;$('#landing').style.display='none';$('#timeUpPanel').style.display='none';if(!snowman){if(rolledBalls.length!==selectedTiers()){toast('선택한 수만큼 눈덩이를 모두 굴려야 공방에 갈 수 있어.');return;}createSnowman();}snowmanGroup.visible=true;if(propGroup)propGroup.visible=true;$('#gameHud').classList.add('hidden');$('#editHud').classList.remove('hidden');$('#panel').classList.remove('hidden');$('#collectPanel').classList.add('hidden');$('#editPanel').classList.remove('hidden');$('#gameHelp').classList.add('hidden');$('#editHelp').classList.remove('hidden');$('#done').style.display='none';$('#hint').textContent='조각칼로 눈사람 표면을 드래그해 깎아봐. 물은 표면을 매끈하게 다듬어줘.';target.set(3,snowman.totalHeight*.51,0);orbit.azimuth=0;orbit.phi=1.24;orbit.distance=studioDefaultDistance;selectedTool='knife';updateToolUI();makeToolProps();refreshUI();updateCamera();toast('조각 공방에 도착했어!');}
+function returnToLanding(){pauseCollectionTimer();phase='home';pendingDecoration=null;clearSelectedDecoration();updatePlacementNotice();pointerDir.x=0;pointerDir.z=0;$('#landing').style.display='flex';$('#timeUpPanel').style.display='none';$('#rewardAdPanel').style.display='none';$('#layoutPanel').style.display='none';$('#panel').classList.add('hidden');$('#gameHud').classList.add('hidden');$('#editHud').classList.add('hidden');$('#gameHelp').classList.add('hidden');$('#editHelp').classList.add('hidden');$('#done').style.display='none';$('#hint').classList.add('hidden');player.visible=false;fairyGroup.visible=true;fairyGroup.position.set(0,0,.7);fairyGroup.rotation.y=-.12;snowmanGroup.visible=false;if(propGroup)propGroup.visible=false;updateFairyName();applyFairyCustomization();camera.position.set(0,5.4,13);camera.lookAt(0,1.1,0);$('#fairyStatusName').textContent=$('#nicknameInput').value.trim()+' 요정과 함께 눈을 모아봐!';refreshUI();toast('크리스마스 눈밭에 다시 왔어! 단수도 다시 선택할 수 있어.');}
+function startSnowfield(){phase='collect';$('#landing').style.display='none';$('#hint').classList.remove('hidden');$('#panel').classList.remove('hidden');$('#gameHud').classList.remove('hidden');$('#editHud').classList.add('hidden');$('#collectPanel').classList.remove('hidden');$('#editPanel').classList.add('hidden');$('#gameHelp').classList.remove('hidden');$('#editHelp').classList.add('hidden');player.visible=true;fairyGroup.visible=true;snowmanGroup.visible=false;if(propGroup)propGroup.visible=false;updateFairyName();applyFairyCustomization();if(!collectionLocked&&collectRemaining>0){collectTimerStarted=true;collectDeadline=performance.now()+collectRemaining*1000;}else if(collectionLocked){$('#timeUpPanel').style.display='flex';}camera.position.set(player.position.x,9,player.position.z+15);camera.lookAt(player.position.x,1.1,player.position.z);refreshUI();toast('눈밭으로 출발! 70초 동안 눈을 굴려봐!');}
+$('#buildBtn').addEventListener('click',()=>{if(snowman)return;if(rolledBalls.length===selectedTiers()){showLayoutPanel();return;}confirmCurrentBall();if(rolledBalls.length===selectedTiers())showLayoutPanel();});$('#enterStudio').addEventListener('click',enterEdit);$('#backToStudio').addEventListener('click',enterEdit);$('#goCollect').addEventListener('click',returnToLanding);$('#fieldHome').addEventListener('click',returnToLanding);$('#startSnowfield').addEventListener('click',startSnowfield);let lastTierSelection=selectedTiers();
+$('#tiers').addEventListener('change',()=>{
+ const nextTierSelection=selectedTiers();
+ if(nextTierSelection!==lastTierSelection){
+  // Changing the target number of tiers starts a fresh snowball set; collected sparkles are kept.
+  rolledBalls.length=0;ballAssignments=[];snowCollected=0;playerRadius=.62;player.scale.setScalar(1);player.position.set(0,.62,4);player.rotation.set(0,0,0);pointerDir.x=0;pointerDir.z=0;
+  lastTierSelection=nextTierSelection;
+  toast(`${nextTierSelection}단 눈사람으로 바꿨어. 눈덩이를 새로 굴려보자!`);
+ }
+ refreshUI();
+});
+// 3D knife and water vessel on a little snow workbench
+let propGroup=null;function makeToolProps(){if(propGroup)scene.remove(propGroup);propGroup=new THREE.Group();propGroup.position.set(5.4,0,.15);scene.add(propGroup);const board=new THREE.Mesh(new THREE.BoxGeometry(1.65,.16,1.05),material(0xdcebf1));board.position.y=.22;board.castShadow=true;board.receiveShadow=true;propGroup.add(board);
+ const handle=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.48,12),material(0x956b4d));handle.rotation.z=Math.PI/2;handle.position.set(-.25,.55,0);propGroup.add(handle);const blade=new THREE.Mesh(new THREE.BoxGeometry(.7,.045,.19),new THREE.MeshStandardMaterial({color:0xc5d5df,metalness:.78,roughness:.24}));blade.position.set(.32,.55,0);propGroup.add(blade);const edge=new THREE.Mesh(new THREE.BoxGeometry(.34,.018,.19),new THREE.MeshStandardMaterial({color:0xeaf5fa,metalness:.7,roughness:.18}));edge.position.set(.79,.55,0);propGroup.add(edge);
+ const canMat=material(0x83b6d0,.42),can=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,.44,20),canMat);can.position.set(.18,.52,.3);propGroup.add(can);const neck=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.15,16),canMat);neck.position.set(.18,.81,.3);propGroup.add(neck);const spout=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,.45,12),canMat);spout.rotation.z=-Math.PI/3;spout.position.set(-.1,.76,.3);propGroup.add(spout);const handleRing=new THREE.Mesh(new THREE.TorusGeometry(.19,.035,8,20,Math.PI),canMat);handleRing.position.set(.45,.55,.3);handleRing.rotation.z=Math.PI/2;propGroup.add(handleRing);
+ const label=new THREE.Mesh(new THREE.BoxGeometry(.21,.09,.015),material(0xe8f5fc));label.position.set(.18,.53,.53);propGroup.add(label);
+ const chiselGrip=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.3,10),material(0x9d775b));chiselGrip.rotation.z=Math.PI/2;chiselGrip.position.set(-.42,.39,-.36);propGroup.add(chiselGrip);const chiselHead=new THREE.Mesh(new THREE.BoxGeometry(.22,.035,.075),new THREE.MeshStandardMaterial({color:0xb8cbd5,metalness:.7,roughness:.3}));chiselHead.position.set(-.18,.39,-.36);propGroup.add(chiselHead);
+ const scoopHandle=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.27,10),material(0x8d7159));scoopHandle.rotation.z=Math.PI/2;scoopHandle.position.set(.35,.4,-.35);propGroup.add(scoopHandle);const scoopBowl=new THREE.Mesh(new THREE.SphereGeometry(.13,16,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xc5d5df,metalness:.55,roughness:.35,side:THREE.DoubleSide}));scoopBowl.position.set(.55,.42,-.35);scoopBowl.rotation.x=Math.PI;propGroup.add(scoopBowl);}
+// Decoration shop: these pieces are parented to the snowman so camera orbit keeps them in place
+const prices={hat:2,scarf:2,eyes:1,nose:1,arms:2,cheeks:1,buttons:1,earmuffs:3,crown:4};const itemNames={hat:'모자',scarf:'목도리',eyes:'눈',nose:'코',arms:'나뭇가지 팔',cheeks:'볼터치',buttons:'단추',earmuffs:'귀마개',crown:'왕관'};
+function makeDecorationGroup(type,r){
+ const group=new THREE.Group(),add=m=>group.add(m);
+ const dark=material(0x263f50),orange=material(0xef9850),pink=new THREE.MeshStandardMaterial({color:0xf0a9b8,roughness:.65,transparent:true,opacity:.9});
+ if(type==='eyes'){
+  [-1,1].forEach(side=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r*.085,18,14),dark);o.position.set(side*r*.23,r*.05,r*.055);add(o);});
+ }
+ if(type==='nose'){
+  // ConeGeometry points along local +Y; rotate it so the carrot points straight out from the face (+Z).
+  const o=new THREE.Mesh(new THREE.ConeGeometry(r*.115,r*.48,20),orange);o.rotation.x=Math.PI/2;o.position.set(0,r*.02,r*.235);add(o);
+ }
+ if(type==='hat'){
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(r*.66,r*.66,r*.13,32),material(0x45677f));brim.position.y=r*.08;add(brim);
+  const crown=new THREE.Mesh(new THREE.CylinderGeometry(r*.43,r*.49,r*.56,32),material(0x45677f));crown.position.y=r*.42;add(crown);
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(r*.50,r*.50,r*.09,32),material(0xc75b69));band.position.y=r*.22;add(band);
+ }
+ if(type==='scarf'){
+  // A fabric collar and two hanging ends: no closed hoop silhouette.
+  const scarfMat=material(0xe88da5,.78);
+  const collar=new THREE.Mesh(new THREE.BoxGeometry(r*.88,r*.25,r*.15),scarfMat);collar.position.set(0,-r*.10,r*.08);add(collar);
+  const tail=new THREE.Mesh(new THREE.BoxGeometry(r*.22,r*.62,r*.12),scarfMat);tail.position.set(-r*.22,-r*.47,r*.12);tail.rotation.z=-.10;add(tail);
+  const tailFold=new THREE.Mesh(new THREE.BoxGeometry(r*.24,r*.12,r*.135),material(0xd87591,.78));tailFold.position.set(-r*.22,-r*.72,r*.12);add(tailFold);
+  const secondTail=new THREE.Mesh(new THREE.BoxGeometry(r*.18,r*.42,r*.11),scarfMat);secondTail.position.set(r*.21,-r*.34,r*.11);secondTail.rotation.z=.12;add(secondTail);
+ }
+ if(type==='arms'){
+  [-1,1].forEach(side=>{const stick=new THREE.Mesh(new THREE.CylinderGeometry(r*.035,r*.05,r*.88,10),material(0x8b6b51));stick.rotation.z=side*Math.PI/2.45;stick.position.set(side*r*.34,r*.04,r*.02);add(stick);const twig=new THREE.Mesh(new THREE.CylinderGeometry(r*.022,r*.03,r*.34,8),material(0x8b6b51));twig.rotation.z=side*-.45;twig.position.set(side*r*.58,r*.20,r*.04);add(twig);});
+ }
+ if(type==='cheeks'){
+  [-1,1].forEach(side=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r*.12,18,14),pink);o.position.set(side*r*.34,r*.055,r*.06);add(o);});
+ }
+ if(type==='buttons'){
+  const body=new THREE.Mesh(new THREE.SphereGeometry(r*.105,18,14),dark);body.position.set(0,r*.07,r*.07);add(body);
+  [-1,1].forEach(side=>{const hole=new THREE.Mesh(new THREE.SphereGeometry(r*.022,10,8),material(0xc5d3dc));hole.position.set(side*r*.035,r*.15,r*.145);add(hole);});
+ }
+ if(type==='earmuffs'){
+  [-1,1].forEach(side=>{const pad=new THREE.Mesh(new THREE.SphereGeometry(r*.17,18,14),material(0xc56f8c));pad.position.set(side*r*.46,r*.02,r*.045);add(pad);});
+  const band=new THREE.Mesh(new THREE.TorusGeometry(r*.44,r*.055,9,32,Math.PI),material(0xc56f8c));band.position.set(0,r*.20,r*.015);add(band);
+ }
+ if(type==='crown'){
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(r*.42,r*.52,r*.18,7),material(0xe6b957));base.position.y=r*.09;add(base);
+  for(let i=0;i<5;i++){const a=i/5*Math.PI*2,tip=new THREE.Mesh(new THREE.SphereGeometry(r*.085,12,10),material(0xffe39a));tip.position.set(Math.cos(a)*r*.39,r*.25,Math.sin(a)*r*.39);add(tip);}
+ }
+ group.userData.decorationType=type;return group;
+}
+function updatePlacementNotice(){
+ const notice=$('#placementNotice');notice.classList.toggle('hidden',!pendingDecoration);
+ const actions=$('#decorationActions');actions.classList.toggle('hidden',!selectedDecoration);
+ if(pendingDecoration){
+  $('#placementText').textContent=`${itemNames[pendingDecoration]}을 놓을 위치를 눈사람 위에서 클릭해 줘.`;
+  $('#hint').textContent=`${itemNames[pendingDecoration]}을 배치할 위치를 자유롭게 선택해. 같은 장식도 여러 개 붙일 수 있어.`;canvas.style.cursor='crosshair';
+ }else if(movingDecoration){
+  $('#placementText').textContent='옮길 위치를 눈사람 표면에서 클릭해 줘.';
+  $('#hint').textContent='장식을 옮길 위치를 클릭해. 빈 공간을 클릭하면 이동하지 않아.';canvas.style.cursor='crosshair';
+ }else if(selectedDecoration){
+  $('#selectedDecorationText').textContent=`선택한 장식: ${itemNames[selectedDecoration.userData.decorationType]||'장식'} · 위치를 옮기거나 제거할 수 있어.`;
+  $('#hint').textContent='장식을 마우스로 잡아 끌어 바로 옮기거나, 오른쪽에서 제거할 수 있어.';canvas.style.cursor='pointer';
+ }else{canvas.style.cursor='grab';}
+ $('#moveDecoration').disabled=!selectedDecoration;
+ $('#moveDecoration').textContent=movingDecoration?'이동 취소':'↔ 위치 옮기기';
+ $('#removeDecoration').disabled=!selectedDecoration;
+}
+function selectDecoration(type){
+ if(phase!=='edit'||!snowman)return;
+ if(sparkles<prices[type]){toast(`반짝이가 ${prices[type]-sparkles}개 더 필요해! 눈밭에서 주워와.`);return;}
+ pendingDecoration=type;movingDecoration=null;clearSelectedDecoration(false);updatePlacementNotice();refreshUI();toast(`${itemNames[type]} 선택! 눈사람에서 원하는 위치를 클릭해 줘.`);
+}
+function orientDecorationAt(group,hit){
+ snowmanGroup.updateMatrixWorld(true);
+ const normalWorld=hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
+ const worldPoint=hit.point.clone().addScaledVector(normalWorld,.035);
+ const localPoint=snowmanGroup.worldToLocal(worldPoint.clone());
+ const normalPoint=snowmanGroup.worldToLocal(hit.point.clone().add(normalWorld));
+ const normalLocal=normalPoint.sub(snowmanGroup.worldToLocal(hit.point.clone())).normalize();
+ group.position.copy(localPoint);
+ // Hats/crowns keep their vertical axis aligned to the surface normal.
+ // Other pieces use a tangent frame so the front of each ornament faces outward.
+ if(group.userData.decorationType==='hat'||group.userData.decorationType==='crown'){
+  group.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),normalLocal);
+ }else{
+  let up=new THREE.Vector3(0,1,0).addScaledVector(normalLocal,-normalLocal.y);
+  if(up.lengthSq()<1e-5)up.set(0,0,1).addScaledVector(normalLocal,-normalLocal.z);
+  up.normalize();
+  const right=up.clone().cross(normalLocal).normalize();
+  up=normalLocal.clone().cross(right).normalize();
+  const basis=new THREE.Matrix4().makeBasis(right,up,normalLocal);
+  group.quaternion.setFromRotationMatrix(basis);
+ }
+ group.updateMatrixWorld(true);
+}
+function placeDecorationAt(type,hit){
+ if(!pendingDecoration||pendingDecoration!==type||!hit)return;
+ const group=makeDecorationGroup(type,hit.object.userData.radius||snowman.topRadius);
+ orientDecorationAt(group,hit);
+ snowmanGroup.add(group);
+ if(!decorations[type])decorations[type]=[];
+ decorations[type].push(group);sparkles-=prices[type];pendingDecoration=null;
+ selectedDecoration=group;movingDecoration=null;showDecorationSelectionHelper();
+ updatePlacementNotice();refreshUI();toast(`${itemNames[type]}을 원하는 위치에 붙였어! 더 배치해도 좋아.`);
+}
+function findDecorationRoot(object){let current=object;while(current&&current.parent&&current.parent!==snowmanGroup)current=current.parent;return current&&current.parent===snowmanGroup&&current.userData.decorationType?current:null;}
+function hitDecoration(e){setPointer(e);raycaster.setFromCamera(pointer,camera);const roots=Object.values(decorations).flat();if(!roots.length)return null;const hits=raycaster.intersectObjects(roots,true);if(!hits.length)return null;return findDecorationRoot(hits[0].object);}
+let selectedDecoration=null,movingDecoration=null,draggingDecoration=null,selectionHelper=null;
+function showDecorationSelectionHelper(){if(selectionHelper){scene.remove(selectionHelper);selectionHelper.geometry.dispose();selectionHelper.material.dispose();selectionHelper=null;}if(selectedDecoration){selectionHelper=new THREE.BoxHelper(selectedDecoration,0xf2bd55);selectionHelper.material.depthTest=false;selectionHelper.material.transparent=true;selectionHelper.material.opacity=.95;scene.add(selectionHelper);}}
+function clearSelectedDecoration(clearMove=true){selectedDecoration=null;if(clearMove)movingDecoration=null;if(selectionHelper){scene.remove(selectionHelper);selectionHelper.geometry.dispose();selectionHelper.material.dispose();selectionHelper=null;}updatePlacementNotice();}
+function choosePlacedDecoration(group){pendingDecoration=null;movingDecoration=null;selectedDecoration=group;showDecorationSelectionHelper();updatePlacementNotice();toast(`${itemNames[group.userData.decorationType]||'장식'}을 잡았어! 드래그해서 원하는 곳으로 옮겨봐.`);}
+function moveSelectedDecoration(){if(!selectedDecoration)return;if(movingDecoration){movingDecoration=null;updatePlacementNotice();toast('장식 이동을 취소했어.');return;}movingDecoration=selectedDecoration;pendingDecoration=null;updatePlacementNotice();toast('눈사람에서 새 위치를 클릭해 장식을 옮겨줘.');}
+function moveDecorationAt(hit){if(!movingDecoration||!hit)return;orientDecorationAt(movingDecoration,hit);const moved=movingDecoration;movingDecoration=null;selectedDecoration=moved;showDecorationSelectionHelper();updatePlacementNotice();toast('장식 위치를 옮겼어!');}
+function removeSelectedDecoration(){if(!selectedDecoration)return;const group=selectedDecoration,type=group.userData.decorationType;const list=decorations[type]||[];const index=list.indexOf(group);if(index>=0)list.splice(index,1);snowmanGroup.remove(group);group.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){if(Array.isArray(obj.material))obj.material.forEach(m=>m.dispose());else obj.material.dispose();}});clearSelectedDecoration();updateDecorationShop();refreshUI();toast(`${itemNames[type]||'장식'}을 제거했어.`);}
+function updateDecorationShop(){document.querySelectorAll('[data-item]').forEach(b=>{const type=b.dataset.item;b.disabled=sparkles<prices[type];b.classList.toggle('owned',!!(decorations[type]&&decorations[type].length));b.classList.toggle('selected',pendingDecoration===type);});}
+document.querySelectorAll('[data-item]').forEach(b=>b.addEventListener('click',()=>selectDecoration(b.dataset.item)));
+$('#cancelPlacement').addEventListener('click',()=>{pendingDecoration=null;updatePlacementNotice();refreshUI();toast('장식 배치를 취소했어.');});
+$('#moveDecoration').addEventListener('click',moveSelectedDecoration);
+$('#removeDecoration').addEventListener('click',removeSelectedDecoration);
+$('#clearDecorationSelection').addEventListener('click',()=>{clearSelectedDecoration();toast('장식 선택을 해제했어.');});
+// Sculpt tools
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let sculpting=false,orbiting=false,lastPointer={x:0,y:0};const brushCursor=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshBasicMaterial({color:0x67a9cb,wireframe:true,transparent:true,opacity:.72,depthTest:false}));brushCursor.visible=false;scene.add(brushCursor);const tempV=new THREE.Vector3();
+function setPointer(e){const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;}
+function hitSnow(e){setPointer(e);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(parts,false);return hits[0]||null;}
+function updateBrush(hit){brushCursor.visible=!!hit;if(hit){brushCursor.position.copy(hit.point).add(hit.face.normal.clone().multiplyScalar(.015));const size=selectedTool==='chisel'?brushSize*.52:selectedTool==='scoop'?brushSize*1.65:selectedTool==='snow'?brushSize*1.05:selectedTool==='paint'?paintBrushSize:brushSize;brushCursor.scale.setScalar(size);brushCursor.material.color.set(selectedTool==='snow'?0x9bd4ec:selectedTool==='paint'?selectedColor:0x67a9cb);}}
+function carve(hit,radius=brushSize,depth=carveDepth){const mesh=hit.object,geo=mesh.geometry,pos=geo.attributes.position,local=mesh.worldToLocal(hit.point.clone());const vec=new THREE.Vector3();for(let i=0;i<pos.count;i++){vec.fromBufferAttribute(pos,i);const d=vec.distanceTo(local);if(d<radius){const fall=Math.pow(1-d/radius,2);const len=vec.length();const cut=depth*fall;if(len>mesh.userData.radius*.34){vec.setLength(Math.max(mesh.userData.radius*.34,len-cut));pos.setXYZ(i,vec.x,vec.y,vec.z);}}}pos.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere();}
+function addSnow(hit){const mesh=hit.object,geo=mesh.geometry,pos=geo.attributes.position,local=mesh.worldToLocal(hit.point.clone()),radius=brushSize*1.05,vec=new THREE.Vector3();for(let i=0;i<pos.count;i++){vec.fromBufferAttribute(pos,i);const d=vec.distanceTo(local);if(d<radius){const fall=Math.pow(1-d/radius,2);const len=vec.length(),amount=carveDepth*2.5*fall;vec.setLength(Math.min(mesh.userData.radius*1.08,len+amount));pos.setXYZ(i,vec.x,vec.y,vec.z);}}pos.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere();}
+function paintSnow(hit){if(!paletteUnlocked)return;const mesh=hit.object,geo=mesh.geometry,pos=geo.attributes.position,colors=geo.attributes.color,local=mesh.worldToLocal(hit.point.clone()),radius=paintBrushSize*1.35,target=new THREE.Color(selectedColor);const v=new THREE.Vector3();for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i);const d=v.distanceTo(local);if(d<radius){const fall=Math.pow(1-d/radius,2)*.9;const current=new THREE.Color(colors.getX(i),colors.getY(i),colors.getZ(i)).lerp(target,fall);colors.setXYZ(i,current.r,current.g,current.b);}}colors.needsUpdate=true;}
+function smoothSnow(hit){const mesh=hit.object,geo=mesh.geometry,pos=geo.attributes.position,old=pos.array.slice(),neighbors=mesh.userData.neighbors,local=mesh.worldToLocal(hit.point.clone()),r=brushSize*1.3;const a=new THREE.Vector3(),b=new THREE.Vector3();for(let i=0;i<pos.count;i++){a.fromArray(old,i*3);if(a.distanceTo(local)>r)continue;const ns=neighbors[i];if(!ns.length)continue;b.set(0,0,0);for(const n of ns)b.add(new THREE.Vector3(old[n*3],old[n*3+1],old[n*3+2]));b.multiplyScalar(1/ns.length);const fall=Math.pow(1-a.distanceTo(local)/r,2),blend=.28*fall;pos.setXYZ(i,THREE.MathUtils.lerp(a.x,b.x,blend),THREE.MathUtils.lerp(a.y,b.y,blend),THREE.MathUtils.lerp(a.z,b.z,blend));}pos.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere();mesh.material.roughness=.57;}
+const droplets=[];function splash(hit){for(let i=0;i<4;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.025+Math.random()*.018,8,8),new THREE.MeshBasicMaterial({color:0x83d5f2,transparent:true,opacity:.8}));d.position.copy(hit.point);d.position.x+=(Math.random()-.5)*.16;d.position.y+=Math.random()*.12;d.position.z+=(Math.random()-.5)*.16;scene.add(d);droplets.push({mesh:d,life:.55});}}
+function sculptAt(e){const hit=hitSnow(e);updateBrush(hit);if(!hit)return;if(selectedTool==='knife')carve(hit,brushSize,carveDepth);else if(selectedTool==='chisel')carve(hit,brushSize*.52,carveDepth*1.2);else if(selectedTool==='scoop')carve(hit,brushSize*1.65,carveDepth*2.15);else if(selectedTool==='snow')addSnow(hit);else if(selectedTool==='paint')paintSnow(hit);else{smoothSnow(hit);if(Math.random()<.16)splash(hit);}}
+const toolNames={knife:'기본 조각칼',chisel:'정밀 끌',scoop:'둥근 스쿠프',water:'물 다듬기',snow:'눈 덧붙이기',paint:'색칠 붓'};
+const toolTips={knife:'기본 조각칼로 눈 표면을 일정한 깊이로 깎아 모양을 다듬어.',chisel:'정밀 끌은 좁은 범위를 깊게 파서 눈·입·선 같은 작은 디테일을 만들 때 좋아.',scoop:'둥근 스쿠프는 넓은 범위의 눈을 퍼내듯 깎아 큰 홈이나 곡면을 만들 수 있어.',water:'물을 뿌리듯 드래그하면 울퉁불퉁한 표면이 부드럽게 다듬어져.',snow:'잘못 깎은 곳을 드래그하면 눈을 덧붙여 표면을 다시 부풀릴 수 있어.',paint:'선택한 색을 눈사람 표면에 칠해. 색상 팔레트는 광고 보상으로 열 수 있어.'};
+function updateToolUI(){document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===selectedTool));$('#toolName').textContent=toolNames[selectedTool]||'조각 도구';$('#toolTip').textContent=toolTips[selectedTool]||'';if(!pendingDecoration)canvas.style.cursor=selectedTool==='knife'||selectedTool==='chisel'||selectedTool==='scoop'?'crosshair':selectedTool==='paint'?'copy':'cell';}
+document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tool==='paint'&&!paletteUnlocked){toast('광고를 시청하면 색칠 붓이 열려!');return;}if(pendingDecoration){pendingDecoration=null;updatePlacementNotice();}selectedTool=b.dataset.tool;updateToolUI();}));
+document.querySelectorAll('[data-color]').forEach(b=>b.addEventListener('click',()=>{if(!paletteUnlocked)return;selectedColor=b.dataset.color;document.querySelectorAll('[data-color]').forEach(x=>x.classList.toggle('active',x===b));selectedTool='paint';updateToolUI();}));$('#brush').addEventListener('input',e=>{brushSize=+e.target.value;$('#brushVal').textContent=brushSize.toFixed(2);});$('#paintBrush').addEventListener('input',e=>{paintBrushSize=+e.target.value;$('#paintBrushVal').textContent=paintBrushSize.toFixed(2);});$('#depth').addEventListener('input',e=>{carveDepth=+e.target.value;$('#depthVal').textContent=carveDepth<.02?'약하게':carveDepth<.045?'보통':'깊게';});
+// Camera orbit and zoom
+const target=new THREE.Vector3(0,0,0),orbit={azimuth:0,phi:1.15,distance:14};function updateCamera(){const s=Math.sin(orbit.phi);camera.position.set(target.x+orbit.distance*s*Math.sin(orbit.azimuth),target.y+orbit.distance*Math.cos(orbit.phi),target.z+orbit.distance*s*Math.cos(orbit.azimuth));camera.lookAt(target);}
+function zoom(factor){orbit.distance=THREE.MathUtils.clamp(orbit.distance*factor,3.2,22);updateCamera();}
+$('#zoomIn').addEventListener('click',()=>zoom(.82));$('#zoomOut').addEventListener('click',()=>zoom(1.22));$('#zoomReset').addEventListener('click',()=>{orbit.distance=studioDefaultDistance;updateCamera();});canvas.addEventListener('wheel',e=>{if(phase!=='edit')return;e.preventDefault();zoom(e.deltaY>0?1.08:.92);},{passive:false});canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('pointerdown',e=>{lastPointer={x:e.clientX,y:e.clientY};if(phase==='collect'){if(collectionLocked)return;startCollectionTimer();canvas.setPointerCapture(e.pointerId);return;}if(phase==='edit'){canvas.setPointerCapture(e.pointerId);if(pendingDecoration){const hit=hitSnow(e);if(hit)placeDecorationAt(pendingDecoration,hit);else toast('눈사람 표면을 클릭해 장식을 배치해 줘.');return;}if(movingDecoration){const hit=hitSnow(e);if(hit)moveDecorationAt(hit);else toast('눈사람 표면을 클릭해야 장식을 옮길 수 있어.');return;}const ornament=hitDecoration(e);if(ornament){choosePlacedDecoration(ornament);draggingDecoration=ornament;canvas.style.cursor='grabbing';return;}if(e.button===2||keys[' ']){orbiting=true;return;}const hit=hitSnow(e);if(hit){clearSelectedDecoration();sculpting=true;sculptAt(e);}else{clearSelectedDecoration();orbiting=true;}}});
+canvas.addEventListener('pointermove',e=>{if(phase==='collect'){if(collectionLocked){pointerDir.x=0;pointerDir.z=0;lastPointer={x:e.clientX,y:e.clientY};return;}if(e.buttons){const dx=e.clientX-lastPointer.x,dy=e.clientY-lastPointer.y;pointerDir.x=THREE.MathUtils.clamp(dx/26,-1,1);pointerDir.z=THREE.MathUtils.clamp(dy/26,-1,1);}lastPointer={x:e.clientX,y:e.clientY};return;}if(phase==='edit'){if(draggingDecoration){const dragHit=hitSnow(e);if(dragHit){orientDecorationAt(draggingDecoration,dragHit);selectedDecoration=draggingDecoration;if(selectionHelper)selectionHelper.update();}lastPointer={x:e.clientX,y:e.clientY};return;}if(sculpting)sculptAt(e);else if(orbiting){const dx=e.clientX-lastPointer.x,dy=e.clientY-lastPointer.y;orbit.azimuth-=dx*.008;orbit.phi=THREE.MathUtils.clamp(orbit.phi+dy*.006,.42,2.35);updateCamera();}else if(pendingDecoration){const h=hitSnow(e);updateBrush(h);if(h){brushCursor.scale.setScalar(.14);brushCursor.material.color.set(0xf1c56b);}}else if(selectedTool){const h=hitSnow(e);updateBrush(h);}lastPointer={x:e.clientX,y:e.clientY};}});
+function releasePointer(){sculpting=false;orbiting=false;if(draggingDecoration){draggingDecoration=null;if(selectedDecoration){canvas.style.cursor='pointer';updatePlacementNotice();}}pointerDir.x=0;pointerDir.z=0;}canvas.addEventListener('pointerup',releasePointer);canvas.addEventListener('pointercancel',releasePointer);canvas.addEventListener('pointerleave',()=>{if(!sculpting)brushCursor.visible=false;});
+window.addEventListener('keydown',e=>{if(phase==='collect'&&!collectionLocked&&['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(e.key.toLowerCase()))startCollectionTimer();keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);window.addEventListener('keydown',e=>{if(e.key==='Escape'&&(pendingDecoration||movingDecoration)){const wasMoving=!!movingDecoration;pendingDecoration=null;movingDecoration=null;updatePlacementNotice();refreshUI();toast(wasMoving?'장식 이동을 취소했어.':'장식 배치를 취소했어.');}});
+// Reset / save
+function resetAll(){phase='home';lastTierSelection=selectedTiers();fairyGroup.visible=true;player.visible=false;updateFairyName();applyFairyCustomization();snowCollected=0;sparkles=0;collectRemaining=70;collectTimeLimit=70;collectDeadline=0;collectTimerStarted=false;collectionLocked=false;speedBoostUntil=0;rewardTarget=null;paletteUnlocked=false;selectedColor='#f5a8b8';$('#timeUpPanel').style.display='none';$('#rewardAdPanel').style.display='none';$('#unlockPalette').classList.remove('hidden');$('#paletteLockText').textContent='광고를 시청하면 색칠 기능과 색상 팔레트가 열려!';$('#colorPalette').classList.add('hidden');$('#paintTool').disabled=true;$('#paintTool').textContent='🖌 색칠 붓 🔒';$('#timeLeft').textContent='70';$('#timeBar').style.width='100%';document.querySelectorAll('[data-color]').forEach((b,i)=>b.classList.toggle('active',i===0));playerRadius=.62;player.scale.setScalar(1);player.position.set(0,.62,4);patches.forEach(p=>{p.active=true;p.mesh.visible=true;p.respawnAt=0;});flakes.forEach(f=>{f.mesh.visible=true;f.respawnAt=0;});snowmanGroup.clear();snowmanGroup.visible=false;parts=[];decorations={};snowman=null;pendingDecoration=null;clearSelectedDecoration();rolledBalls.length=0;ballAssignments=[];snowCollected=0;pendingDecoration=null;$('#placementNotice').classList.add('hidden');$('#layoutPanel').style.display='none';$('#tiers').disabled=false;document.querySelectorAll('[data-item]').forEach(b=>{b.disabled=false;b.classList.remove('owned');b.innerHTML=b.innerHTML.replace(/<br>장착됨/,'<br>'+prices[b.dataset.item]+'❄');});$('#gameHud').classList.add('hidden');$('#editHud').classList.add('hidden');$('#panel').classList.add('hidden');$('#gameHelp').classList.add('hidden');$('#editHelp').classList.add('hidden');$('#landing').style.display='flex';$('#hint').classList.add('hidden');$('#done').style.display='none';if(propGroup){scene.remove(propGroup);propGroup=null;}brushCursor.visible=false;target.set(0,0,0);camera.position.set(0,5.4,13);camera.lookAt(0,1.1,0);updateSpeedBoostButton();refreshUI();toast('새로운 크리스마스 눈밭으로 돌아왔어!');}
+$('#restart').addEventListener('click',resetAll);
+$('#undoCarve').addEventListener('click',()=>{if(!parts.length)return;parts.forEach(p=>{p.geometry.attributes.position.array.set(p.userData.basePositions);p.geometry.attributes.position.needsUpdate=true;p.geometry.attributes.color.array.set(p.userData.baseColors);p.geometry.attributes.color.needsUpdate=true;p.geometry.computeVertexNormals();p.geometry.computeBoundingSphere();p.material.roughness=.94;});toast('처음 눈덩이 모양으로 돌아왔어.');});
+$('#saveArt').addEventListener('click',()=>{renderer.render(scene,camera);canvas.toBlob(blob=>{if(!blob){toast('저장에 실패했어. 브라우저를 확인해줘.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='눈이-떼굴-나의-눈사람.png';a.click();URL.revokeObjectURL(url);toast('눈사람 작품을 PNG로 저장했어!');},'image/png');});
+// Main loop
+let lastTime=0;function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}new ResizeObserver(resize).observe(stage);resize();
+function animate(time){requestAnimationFrame(animate);const dt=Math.min((time-lastTime)/1000||0,.04);lastTime=time;
+ // Collected sparkles and snow mounds regenerate after ten seconds.
+ flakes.forEach(f=>{if(!f.mesh.visible&&f.respawnAt&&time>=f.respawnAt){f.mesh.visible=true;f.respawnAt=0;f.mesh.position.y=f.baseY;refreshUI(time);}});
+ patches.forEach(p=>{if(!p.active&&p.respawnAt&&time>=p.respawnAt){p.active=true;p.respawnAt=0;p.mesh.visible=true;refreshSnowPatchStatus(time);}});
+ updateCollectionTimer(time);
+ if(phase==='collect'){fairyGroup.position.set(player.position.x-playerRadius-.43,.035+Math.sin(time*.005)*.025,player.position.z+.15);fairyGroup.rotation.y=Math.atan2(pointerDir.x,-pointerDir.z);}
+ if(phase==='collect'&&!collectionLocked){let dx=pointerDir.x+(keys['arrowright']||keys['d']?1:0)-(keys['arrowleft']||keys['a']?1:0),dz=pointerDir.z+(keys['arrowdown']||keys['s']?1:0)-(keys['arrowup']||keys['w']?1:0);const l=Math.hypot(dx,dz);if(l>1){dx/=l;dz/=l;}const rollSpeed=speedBoostUntil>time?4.7:1.78;player.position.x=THREE.MathUtils.clamp(player.position.x+dx*dt*rollSpeed,-9,9);player.position.z=THREE.MathUtils.clamp(player.position.z+dz*dt*rollSpeed,-9,10);if(l>.05){player.rotation.z-=dx*dt*2.3;player.rotation.x+=dz*dt*2.3;}player.position.y=playerRadius;patches.forEach(p=>{if(p.active&&Math.hypot(player.position.x-p.x,player.position.z-p.z)<playerRadius+.5){collectSnow(p,time);}});flakes.forEach(f=>{if(!f.mesh.visible)return;f.mesh.rotation.y+=dt*1.8;f.mesh.position.y=f.baseY+Math.sin(time*.002+f.phase)*.12;if(Math.hypot(player.position.x-f.mesh.position.x,player.position.z-f.mesh.position.z)<playerRadius+.32){collectSparkle(f,time);}});target.set(player.position.x*.17,0,player.position.z*.12);camera.position.x+=(player.position.x*.18-camera.position.x)*dt;camera.position.z+=(player.position.z+15-camera.position.z)*dt*.8;camera.lookAt(player.position.x*.17,1.1,player.position.z*.12);
+ }else if(phase==='edit'){updateCamera();}
+ const fall=snowFall.geometry.attributes.position;for(let i=0;i<fall.count;i++){let y=fall.getY(i)-dt*2.45;if(y<0)y=16;fall.setY(i,y);}fall.needsUpdate=true;
+ for(let i=droplets.length-1;i>=0;i--){const d=droplets[i];d.life-=dt;d.mesh.position.y+=dt*.15;d.mesh.material.opacity=Math.max(0,d.life/.55);if(d.life<=0){scene.remove(d.mesh);d.mesh.geometry.dispose();d.mesh.material.dispose();droplets.splice(i,1);}}
+ if(selectionHelper&&selectedDecoration)selectionHelper.update();
+ if(time-lastStatusUpdate>350){refreshFlakeStatus(time);refreshSnowPatchStatus(time);updateSpeedBoostButton(time);lastStatusUpdate=time;}
+ renderer.render(scene,camera);
+}let lastStatusUpdate=0;refreshUI();$('#landing').style.display='flex';$('#panel').classList.add('hidden');$('#gameHud').classList.add('hidden');$('#editHud').classList.add('hidden');$('#gameHelp').classList.add('hidden');$('#editHelp').classList.add('hidden');$('#hint').classList.add('hidden');player.visible=false;fairyGroup.visible=true;fairyGroup.position.set(0,0,.7);fairyGroup.rotation.y=-.12;snowmanGroup.visible=false;camera.position.set(0,5.4,13);camera.lookAt(0,1.1,0);updateSpeedBoostButton();requestAnimationFrame(animate);
+</script>
+</body></html>
